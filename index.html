@@ -3,358 +3,536 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>漢詩データベース検索（kansi-site）</title>
+  <title>漢詩 与三郎工房（nagayakobo）</title>
   <style>
-    :root {
-      --bg: #f6f4ef;
-      --panel: #ffffff;
-      --ink: #1f2328;
-      --muted: #57606a;
-      --line: #d8dee4;
-      --accent: #2c5e4f;
-      --accent-soft: #eaf2ef;
-      --mark: #fff099;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.65;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: #f4f3ef;
+      color: #1f2937;
     }
-    header.sticky-bar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
+    header {
+      background: #1f2937;
+      color: #ffffff;
       padding: 14px 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border-bottom: 3px solid #1f5138;
     }
-    .bar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: grid;
-      gap: 10px;
-    }
-    .title-row {
+    .header-row {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      justify-content: space-between;
-    }
-    h1 { margin: 0; font-size: 1.15rem; }
-    .status { font-size: 0.9rem; color: var(--muted); }
-    .controls {
-      display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
     }
-    input[type="text"], select, button, label.btn {
-      font: inherit;
-      padding: 8px 12px;
+    .site-banner {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .header-links {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-links a {
+      padding: 5px 12px;
+      border: 1px solid #d1d5db;
       border-radius: 6px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.9rem;
+      color: #111827;
+      background: #f9fafb;
+      font-weight: 600;
     }
-    input[type="text"] { flex: 1 1 260px; min-width: 180px; }
-    button, label.btn {
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
+    .header-links a:hover {
+      background: #e5e7eb;
     }
-    button.secondary {
-      background: #fff;
-      color: var(--ink);
-      border-color: var(--line);
+    .meta {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: #e5e7eb;
     }
-    label.btn input { display: none; }
-    main {
-      max-width: 1120px;
-      margin: 20px auto 60px;
-      padding: 0 20px;
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      max-width: 1280px;
+      margin: 16px auto;
+      padding: 0 16px;
+      align-items: start;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
+    .sidebar {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 12px;
     }
-    .card-head {
+    #q {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .hit-summary {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1f5138;
+      margin-bottom: 4px;
+    }
+    .search-status {
+      font-size: 0.78rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+    .list {
+      max-height: 68vh;
+      overflow-y: auto;
+      border-top: 1px solid #e5e7eb;
+    }
+    .item {
       display: flex;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      padding: 9px 8px;
+      border-bottom: 1px solid #f3f4f6;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .item:hover {
+      background: #f3f4f6;
+    }
+    .item.active {
+      background: #e6f0ea;
+      font-weight: 700;
+    }
+    .count {
+      color: #4b5563;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .viewer {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 16px 20px;
+      min-height: 72vh;
+    }
+    .viewer-head {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 8px;
+      gap: 12px;
+      flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .card-title { font-weight: 700; font-size: 1.05rem; }
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .badge {
-      font-size: 0.78rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid #c7dcd4;
-    }
-    pre.block-text {
+    .viewer-title {
       margin: 0;
+      font-size: 1.25rem;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid #9ca3af;
+      background: #ffffff;
+      color: #111827;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #1f5138;
+      border-color: #1f5138;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .hit-info {
+      font-size: 0.85rem;
+      color: #1f5138;
+      background: #e6f0ea;
+      border: 1px solid #b7d3c2;
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: #fafaf8;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
       white-space: pre-wrap;
       word-break: break-word;
       font-family: inherit;
       font-size: 0.95rem;
+      line-height: 1.75;
+      max-height: 65vh;
+      overflow-y: auto;
     }
-    mark { background: var(--mark); padding: 0 2px; border-radius: 2px; }
-    .hint { color: var(--muted); font-size: 0.9rem; }
+    mark.hl {
+      background: #fef08a;
+      color: #111827;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+    .match-block {
+      background: #fffdf0;
+      border-left: 4px solid #eab308;
+      padding: 6px 10px;
+      margin: 6px 0;
+      border-radius: 4px;
+    }
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin: 10px 0 4px;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .list { max-height: 260px; }
+    }
   </style>
 </head>
 <body>
-  <header class="sticky-bar">
-    <div class="bar-inner">
-      <div class="title-row">
-        <h1>漢詩データベース検索（kansi-site）</h1>
-        <div class="status" id="status">TXT読み込み待機中</div>
+  <header>
+    <div class="header-row">
+      <div class="site-banner">
+        <strong>漢詩 与三郎工房（nagayakobo）</strong> — 大阪・住吉の木造長屋から届ける文学アーカイブ、版画・ミクストメディア絵画、手仕事と歌と語りの小さなサロン。
       </div>
-      <div class="controls">
-        <select id="poetFilter" aria-label="詩人フィルター">
-          <option value="">全詩人</option>
-        </select>
-        <input id="queryInput" type="text" placeholder="キーワード（スペース区切り：例 杜甫 秋 / AND・OR対応）">
-        <select id="modeSelect" aria-label="検索条件">
-          <option value="AND">AND検索</option>
-          <option value="OR">OR検索</option>
-        </select>
-        <button id="searchBtn" type="button">検索</button>
-        <button id="clearBtn" type="button" class="secondary">クリア</button>
-        <button id="exportBtn" type="button" class="secondary">結果をTXT保存</button>
-        <label class="btn secondary">
-          TXT追加読込
-          <input id="fileInput" type="file" accept=".txt" multiple>
-        </label>
+      <div class="header-links">
+        <a href="https://note.com/rapid_flax1230" target="_blank" rel="noopener noreferrer">noteマガジン</a>
+        <a href="https://nagayakobo.stores.jp" target="_blank" rel="noopener noreferrer">STORES</a>
       </div>
     </div>
+    <div id="meta" class="meta">読み込み中...</div>
   </header>
 
-  <main>
-    <p class="hint">
-      ※ <code>start_kansi.bat</code> でローカルサーバー起動すると <code>../txtファイル/</code> の一覧を自動読込します。<code>file://</code> 直開きの場合は「TXT追加読込」から複数選択してください。
-    </p>
-    <div id="results"></div>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <input id="q" type="search" placeholder="詩人名・作品名・本文の文字で検索...">
+      <div id="hitSummary" class="hit-summary">ヒット：0件</div>
+      <div id="searchStatus" class="search-status">本文インデックス準備中...</div>
+      <div id="list" class="list"></div>
+    </aside>
+
+    <main class="viewer">
+      <div class="viewer-head">
+        <h2 id="itemTitle" class="viewer-title">項目を選択してください</h2>
+        <div class="actions">
+          <button id="copyBtn" type="button">コピー</button>
+          <button id="saveBtn" class="primary" type="button">テキスト保存 (.txt)</button>
+        </div>
+      </div>
+      <div id="hitInfo" class="hit-info"></div>
+      <pre id="content">左の一覧から項目を選ぶと、ここにテキストが表示されます。</pre>
+    </main>
+  </div>
 
   <script>
-    const KNOWN_FILES = [
-      "杜甫_001-020.txt", "杜甫_021-040.txt", "杜甫_041-060.txt", "杜甫_061-080.txt",
-      "杜甫_081-100.txt", "杜甫_101-120.txt", "杜甫_121-140.txt", "杜甫_141-160.txt",
-      "杜甫_161-180.txt", "杜甫_181-200.txt", "杜甫_201-220.txt", "杜甫_221-240.txt",
-      "杜甫_241-260.txt",
-      "李白_001-020.txt", "李白_021-040.txt", "李白_041-060.txt",
-      "王維_001-020.txt"
-    ];
+    let items = [];
+    let current = null;
+    let currentText = "";
+    const textCache = new Map();
 
-    let entries = [];
-    let filtered = [];
+    const metaEl = document.getElementById("meta");
+    const qEl = document.getElementById("q");
+    const hitSummaryEl = document.getElementById("hitSummary");
+    const statusEl = document.getElementById("searchStatus");
+    const listEl = document.getElementById("list");
+    const titleEl = document.getElementById("itemTitle");
+    const hitInfoEl = document.getElementById("hitInfo");
+    const contentEl = document.getElementById("content");
+    const copyBtn = document.getElementById("copyBtn");
+    const saveBtn = document.getElementById("saveBtn");
 
-    function parseMetaValue(text, label) {
-      const m = text.match(new RegExp(`^${label}[：:]\\s*(.+)$`, "m"));
-      return m ? m[1].trim() : "";
-    }
-
-    function inferPoetFromFilename(name, body) {
-      const meta = parseMetaValue(body, "詩人");
-      if (meta) return meta;
-      const prefix = name.split("_")[0];
-      return prefix || "不明";
-    }
-
-    function parseTxtContent(text, filename) {
-      const normalized = text.replace(/\r\n/g, "\n");
-      const rawBlocks = normalized.split(/\n?-{3,}\n?/g).map(s => s.trim()).filter(Boolean);
-      const parsed = [];
-
-      for (const block of rawBlocks) {
-        const lines = block.split("\n");
-        const headingLine = lines.find(l => l.startsWith("##")) || "";
-        const title = headingLine.replace(/^#+\s*/, "").trim() || filename;
-        const poet = inferPoetFromFilename(filename, block);
-        const volume = parseMetaValue(block, "巻数");
-        const poemNo = parseMetaValue(block, "詩番");
-        const era = parseMetaValue(block, "年代");
-        const place = parseMetaValue(block, "場所");
-        const form = parseMetaValue(block, "詩型");
-        const source = parseMetaValue(block, "注釈出典");
-
-        parsed.push({
-          filename,
-          title,
-          poet,
-          volume,
-          poemNo,
-          era,
-          place,
-          form,
-          source,
-          raw: block
-        });
-      }
-      return parsed;
-    }
-
-    function rebuildPoetFilter() {
-      const select = document.getElementById("poetFilter");
-      const current = select.value;
-      const poets = [...new Set(entries.map(e => e.poet).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
-      select.innerHTML = '<option value="">全詩人</option>';
-      for (const p of poets) {
-        const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = p;
-        select.appendChild(opt);
-      }
-      if (poets.includes(current)) select.value = current;
+    function toFetchUrl(filePath) {
+      return String(filePath || "")
+        .split("/")
+        .map(part => encodeURIComponent(part))
+        .join("/");
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    function highlight(text, terms) {
-      let out = escapeHtml(text);
-      const valid = terms.filter(t => t.length > 0).sort((a, b) => b.length - a.length);
-      for (const t of valid) {
-        const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        out = out.replace(new RegExp(`(${esc})`, "gi"), "<mark>$1</mark>");
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightText(rawText, keyword) {
+      const safe = escapeHtml(rawText);
+      if (!keyword) return safe;
+      const re = new RegExp(escapeRegExp(keyword), "gi");
+      return safe.replace(re, match => `<mark class="hl">${match}</mark>`);
+    }
+
+    function getItemLabel(item) {
+      return item.name || item.title || item.file || "無題";
+    }
+
+    function getItemCountText(item) {
+      if (item.count !== undefined && item.count !== null && item.count !== "") {
+        return `${item.count}首`;
       }
-      return out;
+      return "";
     }
 
-    function runSearch() {
-      const poet = document.getElementById("poetFilter").value;
-      const mode = document.getElementById("modeSelect").value;
-      const terms = document.getElementById("queryInput").value.trim().split(/\s+/).filter(Boolean);
+    async function fetchTextSafe(filePath) {
+      const url = toFetchUrl(filePath);
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${filePath}`);
+      }
+      return await res.text();
+    }
 
-      filtered = entries.filter(item => {
-        if (poet && item.poet !== poet) return false;
-        if (terms.length === 0) return true;
-        const hay = item.raw.toLowerCase();
-        if (mode === "AND") {
-          return terms.every(t => hay.includes(t.toLowerCase()));
+    function splitBlocks(text) {
+      const normalized = String(text || "").replace(/\r\n/g, "\n");
+      if (/\n-{3,}\n/.test(normalized) || /\n={3,}\n/.test(normalized)) {
+        const sepMatch = normalized.match(/\n(?:-{3,}|={3,})\n/);
+        const sep = sepMatch ? sepMatch[0] : "\n---\n";
+        const parts = normalized.split(/\n(?:-{3,}|={3,})\n/);
+        return { header: "", blocks: parts, sep };
+      }
+      const paragraphs = normalized.split(/\n{2,}/);
+      if (paragraphs.length > 1) {
+        return { header: "", blocks: paragraphs, sep: "\n\n" };
+      }
+      return { header: "", blocks: [], sep: "\n" };
+    }
+
+    function renderContent() {
+      const keyword = qEl.value.trim();
+      if (!currentText) {
+        hitInfoEl.style.display = "none";
+        return;
+      }
+
+      if (!keyword) {
+        hitInfoEl.style.display = "none";
+        contentEl.textContent = currentText;
+        return;
+      }
+
+      const lowerKw = keyword.toLowerCase();
+      const { header, blocks, sep } = splitBlocks(currentText);
+
+      if (blocks.length === 0) {
+        hitInfoEl.style.display = "none";
+        contentEl.innerHTML = highlightText(currentText, keyword);
+        return;
+      }
+
+      const matched = [];
+      const others = [];
+      for (const b of blocks) {
+        if (b.toLowerCase().includes(lowerKw)) {
+          matched.push(b);
+        } else {
+          others.push(b);
         }
-        return terms.some(t => hay.includes(t.toLowerCase()));
+      }
+
+      if (matched.length > 0) {
+        hitInfoEl.style.display = "block";
+        hitInfoEl.textContent = `「${keyword}」を含む箇所：${matched.length}件（先頭に表示・色付け中）`;
+        let html = header ? escapeHtml(header) : "";
+        html += `\n<div class="section-label">▼ 「${escapeHtml(keyword)}」を含む箇所（${matched.length}件）</div>`;
+        for (const m of matched) {
+          html += `<div class="match-block">${highlightText(m, keyword)}</div>`;
+        }
+        if (others.length > 0) {
+          html += `<div class="section-label">▼ その他の箇所（${others.length}件）</div>`;
+          html += escapeHtml(others.join(sep));
+        }
+        contentEl.innerHTML = html;
+      } else {
+        hitInfoEl.style.display = "block";
+        hitInfoEl.textContent = `この項目に「${keyword}」は見つかりませんでした（項目名で一致）。`;
+        contentEl.innerHTML = highlightText(currentText, keyword);
+      }
+    }
+
+    async function preloadAllTexts() {
+      let loaded = 0;
+      const total = items.length;
+      const concurrency = 12;
+      statusEl.textContent = `本文検索を準備中... (0 / ${total})`;
+
+      let index = 0;
+      async function worker() {
+        while (index < items.length) {
+          const item = items[index++];
+          if (!item || !item.file) continue;
+          if (!textCache.has(item.file)) {
+            try {
+              const text = await fetchTextSafe(item.file);
+              textCache.set(item.file, text.toLowerCase());
+            } catch (err) {
+              textCache.set(item.file, "");
+            }
+          }
+          loaded += 1;
+          if (loaded % 20 === 0 || loaded === total) {
+            statusEl.textContent = `本文検索対応済み: ${loaded} / ${total} 件`;
+            if (qEl.value.trim()) {
+              render();
+            }
+          }
+        }
+      }
+
+      const workers = Array.from({ length: Math.min(concurrency, total) }, worker);
+      await Promise.all(workers);
+      statusEl.textContent = `詩人名・作品名・本文の両方で検索できます（${total}件）`;
+      if (qEl.value.trim()) {
+        render();
+      }
+    }
+
+    function render() {
+      const keyword = qEl.value.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        if (!keyword) return true;
+        const label = getItemLabel(item).toLowerCase();
+        const nameMatch = label.includes(keyword);
+        const body = textCache.get(item.file) || "";
+        const bodyMatch = body.includes(keyword);
+        return nameMatch || bodyMatch;
       });
 
-      renderResults(terms);
-    }
-
-    function renderResults(terms = []) {
-      const container = document.getElementById("results");
-      const status = document.getElementById("status");
-      status.textContent = `表示: ${filtered.length} 件 / 全 ${entries.length} 件`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="card">該当する詩がありません。条件を変えるか、TXTを追加読込してください。</div>';
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      for (const item of filtered.slice(0, 300)) {
-        const card = document.createElement("article");
-        card.className = "card";
-
-        const metaBadges = [
-          item.poet,
-          item.volume && `巻数: ${item.volume}`,
-          item.poemNo && `詩番: ${item.poemNo}`,
-          item.era && `年代: ${item.era}`,
-          item.place && `場所: ${item.place}`,
-          item.form && `詩型: ${item.form}`,
-          item.source && `出典: ${item.source}`,
-          item.filename
-        ].filter(Boolean);
-
-        card.innerHTML = `
-          <div class="card-head">
-            <div class="card-title">${highlight(item.title, terms)}</div>
-            <div class="badges">${metaBadges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join("")}</div>
-          </div>
-          <pre class="block-text">${highlight(item.raw, terms)}</pre>
-        `;
-        frag.appendChild(card);
-      }
-      container.innerHTML = "";
-      container.appendChild(frag);
-    }
-
-    async function autoLoadFromTxtFolder() {
-      if (location.protocol === "file:") {
-        filtered = [...entries];
-        renderResults();
-        return;
-      }
-      const loaded = [];
-      for (const fname of KNOWN_FILES) {
-        const url = `../txtファイル/${encodeURIComponent(fname)}`;
-        try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const txt = await res.text();
-          loaded.push(...parseTxtContent(txt, fname));
-        } catch (_) {}
-      }
-      if (loaded.length > 0) {
-        entries = loaded;
-        rebuildPoetFilter();
-        runSearch();
+      if (keyword) {
+        hitSummaryEl.textContent = `ヒット：${filtered.length}件（全${items.length}件中）`;
       } else {
-        document.getElementById("status").textContent = "自動読込対象が見つかりません（TXT追加読込をご利用ください）";
+        hitSummaryEl.textContent = `ヒット：${items.length}件`;
+      }
+
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "item";
+        empty.textContent = "一致する項目・本文が見つかりませんでした。";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (const item of filtered) {
+        const div = document.createElement("div");
+        div.className = "item" + (current && current.file === item.file ? " active" : "");
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = getItemLabel(item);
+        const countSpan = document.createElement("span");
+        countSpan.className = "count";
+        countSpan.textContent = getItemCountText(item);
+        div.appendChild(nameSpan);
+        div.appendChild(countSpan);
+        div.onclick = () => openItem(item);
+        listEl.appendChild(div);
       }
     }
 
-    document.getElementById("searchBtn").addEventListener("click", runSearch);
-    document.getElementById("queryInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") runSearch();
-    });
-    document.getElementById("poetFilter").addEventListener("change", runSearch);
-    document.getElementById("modeSelect").addEventListener("change", runSearch);
+    async function openItem(item) {
+      current = item;
+      titleEl.textContent = getItemLabel(item);
+      contentEl.textContent = "読み込み中...";
+      render();
 
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      document.getElementById("poetFilter").value = "";
-      document.getElementById("queryInput").value = "";
-      document.getElementById("modeSelect").value = "AND";
-      runSearch();
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const content = filtered.map(e => e.raw).join("\n---\n");
-      const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "kansi_検索結果.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-
-    document.getElementById("fileInput").addEventListener("change", async e => {
-      const files = [...e.target.files];
-      for (const f of files) {
-        const txt = await f.text();
-        const parsed = parseTxtContent(txt, f.name);
-        entries = entries.filter(x => x.filename !== f.name).concat(parsed);
+      try {
+        const text = await fetchTextSafe(item.file);
+        currentText = text;
+        textCache.set(item.file, text.toLowerCase());
+        renderContent();
+      } catch (err) {
+        currentText = "";
+        hitInfoEl.style.display = "none";
+        contentEl.textContent = `テキストを読み込めませんでした（${item.file}）`;
       }
-      rebuildPoetFilter();
-      runSearch();
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      if (!currentText) return;
+      try {
+        await navigator.clipboard.writeText(currentText);
+        copyBtn.textContent = "コピー済み";
+        setTimeout(() => { copyBtn.textContent = "コピー"; }, 1500);
+      } catch (err) {
+        alert("コピーに失敗しました。本文を選択して Ctrl+C でコピーしてください。");
+      }
     });
 
-    autoLoadFromTxtFolder();
+    saveBtn.addEventListener("click", () => {
+      if (!current || !currentText) return;
+      const blob = new Blob([currentText], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${getItemLabel(current)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    qEl.addEventListener("input", () => {
+      render();
+      renderContent();
+    });
+
+    async function init() {
+      try {
+        let res = await fetch("index.json");
+        if (!res.ok) {
+          res = await fetch("files.json");
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const rawList = Array.isArray(data)
+          ? data
+          : Array.isArray(data.items)
+            ? data.items
+            : Array.isArray(data.poets)
+              ? data.poets
+              : Array.isArray(data.files)
+                ? data.files
+                : [];
+
+        items = rawList.map(entry => {
+          if (typeof entry === "string") {
+            const cleanName = entry.split("/").pop().replace(/\.txt$/i, "");
+            return { name: cleanName, file: entry };
+          }
+          return entry;
+        });
+
+        const totalCount = items.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+        metaEl.textContent = totalCount > 0
+          ? `項目: ${items.length}件 / 合計: ${totalCount}首`
+          : `項目: ${items.length}件`;
+        render();
+        if (items.length > 0) {
+          await openItem(items[0]);
+          preloadAllTexts();
+        }
+      } catch (err) {
+        metaEl.textContent = "index.json / files.json の読み込みに失敗しました。";
+        contentEl.textContent = String(err);
+      }
+    }
+
+    init();
   </script>
 </body>
 </html>
